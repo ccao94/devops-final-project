@@ -1,0 +1,9 @@
+spec:
+  template:
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16
+          envFrom:
+            - secretRef:
+                name: notes-db
