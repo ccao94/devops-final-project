@@ -1,0 +1,8 @@
+module.ns.random_password.db: Refreshing state... [id=none]
+module.ns.kubernetes_namespace.this: Refreshing state... [id=dev]
+module.ns.kubernetes_secret.db: Refreshing state... [id=dev/notes-db]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
