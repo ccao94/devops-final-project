@@ -1,0 +1,49 @@
+module.ns.random_password.db: Refreshing state... [id=none]
+module.ns.kubernetes_namespace.this: Refreshing state... [id=dev]
+module.ns.kubernetes_secret.db: Refreshing state... [id=dev/notes-db]
+
+Note: Objects have changed outside of Terraform
+
+Terraform detected the following changes made outside of Terraform since the
+last "terraform apply" which may have affected this plan:
+
+  # module.ns.kubernetes_namespace.this has changed
+  ~ resource "kubernetes_namespace" "this" {
+        id                               = "dev"
+        # (1 unchanged attribute hidden)
+
+      ~ metadata {
+          + annotations      = {}
+          ~ labels           = {
+              ~ "owner" = "team-notes" -> "someone-else"
+                # (1 unchanged element hidden)
+            }
+            name             = "dev"
+          ~ resource_version = "9041" -> "36827"
+            # (3 unchanged attributes hidden)
+        }
+    }
+
+  # module.ns.kubernetes_secret.db has changed
+  ~ resource "kubernetes_secret" "db" {
+        id                             = "dev/notes-db"
+        # (6 unchanged attributes hidden)
+
+      ~ metadata {
+          + annotations      = {}
+          + labels           = {}
+            name             = "notes-db"
+            # (5 unchanged attributes hidden)
+        }
+    }
+
+
+This is a refresh-only plan, so Terraform will not take any actions to undo
+these. If you were expecting these changes then you can apply this plan to
+record the updated values in the Terraform state without changing any remote
+objects.
+
+─────────────────────────────────────────────────────────────────────────────
+
+Note: You didn't use the -out option to save this plan, so Terraform can't
+guarantee to take exactly these actions if you run "terraform apply" now.
