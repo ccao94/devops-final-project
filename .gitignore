@@ -21,3 +21,4 @@ target/
 *.tfstate.*
 crash.log
 shared-state/
+.helm/
