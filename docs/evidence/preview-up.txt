@@ -1,0 +1,103 @@
+mkdir -p /Users/lemo/ING3/DevOps-Course/Projet/devops-final-project/shared-state/preview
+terraform -chdir=infra/preview init -input=false -reconfigure -backend-config=path=/Users/lemo/ING3/DevOps-Course/Projet/devops-final-project/shared-state/preview/pr-99.tfstate
+Initializing the backend...
+
+Successfully configured the backend "local"! Terraform will automatically
+use this backend unless the backend configuration changes.
+
+Initializing modules...
+
+Initializing provider plugins...
+- Reusing version 2.38.0 of hashicorp/kubernetes from the dependency lock file
+- Reusing version 3.9.1 of hashicorp/random from the dependency lock file
+- Using previously-installed hashicorp/kubernetes v2.38.0
+- Using previously-installed hashicorp/random v3.9.1
+
+Terraform has been successfully initialized!
+
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+terraform -chdir=infra/preview apply -auto-approve -input=false -var pr_number=99 -var expires=2026-12-21
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # module.ns.kubernetes_namespace.this will be created
+  + resource "kubernetes_namespace" "this" {
+      + id                               = (known after apply)
+      + wait_for_default_service_account = false
+
+      + metadata {
+          + generation       = (known after apply)
+          + labels           = {
+              + "env"     = "pr-99"
+              + "expires" = "2026-12-21"
+              + "owner"   = "team-notes"
+              + "pr"      = "99"
+              + "purpose" = "preview"
+            }
+          + name             = "pr-99"
+          + resource_version = (known after apply)
+          + uid              = (known after apply)
+        }
+    }
+
+  # module.ns.kubernetes_secret.db will be created
+  + resource "kubernetes_secret" "db" {
+      + binary_data_wo                 = (write-only attribute)
+      + data                           = (sensitive value)
+      + data_wo                        = (write-only attribute)
+      + id                             = (known after apply)
+      + type                           = "Opaque"
+      + wait_for_service_account_token = true
+
+      + metadata {
+          + generation       = (known after apply)
+          + name             = "notes-db"
+          + namespace        = "pr-99"
+          + resource_version = (known after apply)
+          + uid              = (known after apply)
+        }
+    }
+
+  # module.ns.random_password.db will be created
+  + resource "random_password" "db" {
+      + bcrypt_hash = (sensitive value)
+      + id          = (known after apply)
+      + length      = 24
+      + lower       = true
+      + min_lower   = 0
+      + min_numeric = 0
+      + min_special = 0
+      + min_upper   = 0
+      + number      = true
+      + numeric     = true
+      + result      = (sensitive value)
+      + special     = false
+      + upper       = true
+    }
+
+Plan: 3 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + namespace = "pr-99"
+module.ns.random_password.db: Creating...
+module.ns.kubernetes_namespace.this: Creating...
+module.ns.kubernetes_namespace.this: Creation complete after 0s [id=pr-99]
+module.ns.random_password.db: Creation complete after 0s [id=none]
+module.ns.kubernetes_secret.db: Creating...
+module.ns.kubernetes_secret.db: Creation complete after 0s [id=pr-99/notes-db]
+
+Apply complete! Resources: 3 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+namespace = "pr-99"
