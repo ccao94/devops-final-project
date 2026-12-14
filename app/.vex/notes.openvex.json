@@ -1,0 +1,35 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/ccao94/notes/vex/2026-12-15-spring-webmvc",
+  "author": "Team Notes DevOps",
+  "timestamp": "2026-12-15T00:00:00Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2026-47884"
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.springframework/spring-webmvc@6.2.19"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Spring Boot 3.4 is mandated by project constraints (fix requires Spring Framework 7.0.9). XsltView is not configured or used in this JSON REST API."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-47890"
+      },
+      "products": [
+        {
+          "@id": "pkg:maven/org.springframework/spring-webmvc@6.2.19"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Spring Boot 3.4 is mandated by project constraints (fix requires Spring Framework 7.0.9). Server-Sent Events (SSE) with view rendering are not used."
+    }
+  ]
+}

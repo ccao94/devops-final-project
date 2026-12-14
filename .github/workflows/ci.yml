@@ -60,6 +60,7 @@ jobs:
           scanners: vuln
           severity: HIGH,CRITICAL
           ignore-unfixed: true
+          trivy-args: --vex .vex/notes.openvex.json
           exit-code: "1"
 
   image:
@@ -79,6 +80,7 @@ jobs:
           image-ref: ${{ env.IMAGE }}:${{ github.sha }}
           severity: CRITICAL
           ignore-unfixed: true
+          trivy-args: --vex .vex/notes.openvex.json
           exit-code: "1"
       - name: Login to GHCR
         if: github.ref == 'refs/heads/main'
