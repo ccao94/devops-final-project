@@ -15,4 +15,5 @@ jobs:
           distribution: temurin
           java-version: "17"
           cache: maven
-      - run: ./mvnw -B -f app/pom.xml verify
+      - run: ./mvnw -B verify
+        working-directory: app
