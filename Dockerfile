@@ -8,10 +8,11 @@ COPY app/src ./src
 # tests already run in the CI test job
 RUN mvn -B -q package -DskipTests
 
-# run stage: only a small JRE, no Maven and no JDK
-FROM eclipse-temurin:17.0.21.1_2-jre-alpine
+# run stage: only the JRE, no Maven and no JDK
+# noble (Ubuntu) instead of alpine: the alpine tag has no arm64 image, so it did not run on Mac
+FROM eclipse-temurin:17.0.21.1_2-jre-noble
 # same uid as runAsUser in k8s/base/deployment.yaml
-RUN addgroup -S -g 10001 app && adduser -S -u 10001 -G app app
+RUN groupadd --system --gid 10001 app && useradd --system --uid 10001 --gid app --no-create-home app
 WORKDIR /app
 COPY --from=build --chown=app:app /build/target/notes-0.0.1.jar app.jar
 USER 10001
