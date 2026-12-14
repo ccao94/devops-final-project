@@ -82,4 +82,4 @@ jobs:
         if: always()
         run: |
           make preview-down PR=$PR || true
-          terraform -chdir=infra/platform destroy -auto-approve -input=false -var monitoring_enabled=false
+          kind delete cluster --name notes
