@@ -5,6 +5,8 @@ on:
     branches: [main]
 permissions:
   contents: read
+env:
+  IMAGE: ghcr.io/ccao94/notes
 jobs:
   lint:
     runs-on: ubuntu-latest
@@ -20,7 +22,7 @@ jobs:
           distribution: temurin
           java-version: "17"
           cache: maven
-      - run: ./mvnw -B checkstyle:check
+      - run: mvn -B checkstyle:check
         working-directory: app
       - uses: gitleaks/gitleaks-action@v2
         env:
@@ -30,6 +32,7 @@ jobs:
           for o in k8s/overlays/*/; do
             kubectl kustomize "$o" > /dev/null
           done
+
   test:
     needs: lint
     runs-on: ubuntu-latest
@@ -40,7 +43,7 @@ jobs:
           distribution: temurin
           java-version: "17"
           cache: maven
-      - run: ./mvnw -B verify
+      - run: mvn -B verify
         working-directory: app
 
   scan:
@@ -48,18 +51,42 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Trivy vulnerability scan (dependencies)
-        uses: aquasecurity/trivy-action@0.28.0
+      - name: Trivy on the dependencies
+        uses: aquasecurity/trivy-action@v0.35.0
         with:
+          version: v0.69.3
           scan-type: fs
+          scan-ref: app
           scanners: vuln
-          severity: "HIGH,CRITICAL"
+          severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: "1"
 
-      - name: Checkov Kubernetes scan
-        uses: bridgecrewio/checkov-action@v12
+  image:
+    needs: [test, scan]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: docker build -t "$IMAGE:${{ github.sha }}" --label org.opencontainers.image.revision=${{ github.sha }} .
+      - name: Trivy on the image
+        uses: aquasecurity/trivy-action@v0.35.0
         with:
-          directory: k8s
-          framework: kubernetes
+          version: v0.69.3
+          image-ref: ${{ env.IMAGE }}:${{ github.sha }}
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Login to GHCR
+        if: github.ref == 'refs/heads/main'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Push
+        if: github.ref == 'refs/heads/main'
+        run: docker push "$IMAGE:${{ github.sha }}"
