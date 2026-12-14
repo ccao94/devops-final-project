@@ -1,0 +1,14 @@
+# only app/ is needed to build the image
+.git
+.github
+**/target
+infra
+k8s
+monitoring
+docs
+shared-state
+.helm
+*.md
+.env
+*.env
+**/*.tfstate*
