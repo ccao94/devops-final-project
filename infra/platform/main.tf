@@ -6,6 +6,8 @@ module "cluster" {
   worker_count    = var.worker_count
 }
 provider "helm" {
+  repository_config_path = "${path.module}/.helm/repositories.yaml"
+  repository_cache       = "${path.module}/.helm/cache"
   kubernetes {
     host                   = module.cluster.endpoint
     client_certificate     = module.cluster.client_certificate
