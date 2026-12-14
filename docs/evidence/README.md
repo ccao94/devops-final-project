@@ -7,3 +7,4 @@
 - grafana-dashboard.png, loki-logs.png: metrics and logs of the dev namespace
 - ci-terraform-runs.png, ci-terraform-red.png, ci-terraform-green.png: the Terraform pipeline fails on a bad format (validate red, plan skipped), then passes with the plan artifact
 - main-protection.png: merging into main requires an approving review
+- docker-build.txt, docker-image.txt: the image builds from app/ and runs as the non-root user app (uid 10001)
