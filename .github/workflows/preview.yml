@@ -1,0 +1,85 @@
+name: Preview
+
+on:
+  pull_request:
+    paths:
+      - "app/**"
+      - "k8s/**"
+      - "infra/**"
+      - "Dockerfile"
+      - ".github/workflows/preview.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  PR: ${{ github.event.pull_request.number }}
+  IMAGE: ghcr.io/ccao94/notes:pr-${{ github.event.pull_request.number }}
+  KUBECONFIG: /home/runner/.kube/notes-config
+  KIND_VERSION: v0.33.0
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+
+      - name: Install kind
+        run: |
+          curl -fsSLo kind https://kind.sigs.k8s.io/dl/${KIND_VERSION}/kind-linux-amd64
+          sudo install -m 0755 kind /usr/local/bin/kind
+          kind version
+
+      - name: Create the kind cluster with Terraform (no monitoring)
+        run: |
+          mkdir -p shared-state
+          terraform -chdir=infra/platform init -input=false
+          terraform -chdir=infra/platform apply -auto-approve -input=false -var monitoring_enabled=false
+          kubectl get nodes
+
+      - name: Build the image and load it into kind
+        run: |
+          docker build -t "$IMAGE" .
+          kind load docker-image "$IMAGE" --name notes
+
+      - name: Create the preview namespace with Terraform
+        run: make preview-up PR=$PR
+
+      - name: Deploy the preview overlay
+        run: |
+          sed -i "s/newTag: initial/newTag: pr-$PR/" k8s/overlays/preview/kustomization.yaml
+          kubectl kustomize k8s/overlays/preview | grep "image: ghcr.io"
+          kubectl apply -k k8s/overlays/preview -n pr-$PR
+          kubectl -n pr-$PR annotate deployment/notes kubernetes.io/change-cause="PR #$PR commit ${{ github.event.pull_request.head.sha }}" --overwrite
+          kubectl -n pr-$PR rollout status statefulset/postgres --timeout=300s
+          kubectl -n pr-$PR rollout status deployment/notes --timeout=300s
+          kubectl -n pr-$PR get pods
+
+      - name: Smoke test
+        run: |
+          kubectl -n pr-$PR port-forward svc/notes 8080:80 > /tmp/port-forward.log 2>&1 &
+          sleep 5
+          curl -fsS localhost:8080/health/readiness
+          curl -fsS localhost:8080/api/notes
+
+      - name: Debug on failure
+        if: failure()
+        run: |
+          kubectl -n pr-$PR get pods,svc,events || true
+          kubectl -n pr-$PR describe pods || true
+          kubectl -n pr-$PR logs deployment/notes --tail=100 || true
+
+      - name: Destroy the preview and the cluster
+        if: always()
+        run: |
+          make preview-down PR=$PR || true
+          kind delete cluster --name notes
