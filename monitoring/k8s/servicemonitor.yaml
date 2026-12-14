@@ -1,0 +1,17 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: notes
+  namespace: monitoring
+  labels:
+    release: monitoring   # needed, the Prometheus of our Helm release only selects this label
+spec:
+  namespaceSelector:
+    matchNames: [dev, staging, prod]
+  selector:
+    matchLabels:
+      app: notes          # label of the Service, not of the pods
+  endpoints:
+    - port: http          # name of the Service port
+      path: /metrics
+      interval: 15s
