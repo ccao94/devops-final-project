@@ -7,6 +7,7 @@ Terraform code for the local kind cluster, the monitoring stack and the applicat
 - Docker (at least 4 GB of RAM for the monitoring stack)
 - Terraform >= 1.6
 - kubectl
+- kind >= v0.33.0 (only for `kind load`, required by the kindest/node v1.37.0 image)
 - make
 - On Windows, run make from Git Bash or WSL (not PowerShell or cmd).
 
