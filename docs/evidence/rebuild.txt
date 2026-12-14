@@ -1,0 +1,43 @@
+Mon Dec 14 21:11:04 CET 2026
+== prod
+Destroy complete! Resources: 3 destroyed.
+== staging
+Destroy complete! Resources: 3 destroyed.
+== dev
+Destroy complete! Resources: 3 destroyed.
+Destroy complete! Resources: 3 destroyed.
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+module.cluster.kind_cluster.this: Creation complete after 29s [id=notes-kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5]
+Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
+helm_release.monitoring[0]: Creation complete after 1m23s [id=monitoring]
+helm_release.loki[0]: Creation complete after 1m31s [id=loki]
+Apply complete! Resources: 2 added, 0 changed, 0 destroyed.
+== dev
+module.ns.kubernetes_namespace.this: Creation complete after 0s [id=dev]
+module.ns.random_password.db: Creation complete after 0s [id=none]
+module.ns.kubernetes_secret.db: Creation complete after 0s [id=dev/notes-db]
+Apply complete! Resources: 3 added, 0 changed, 0 destroyed.
+== staging
+module.ns.kubernetes_namespace.this: Creation complete after 0s [id=staging]
+module.ns.random_password.db: Creation complete after 0s [id=none]
+module.ns.kubernetes_secret.db: Creation complete after 0s [id=staging/notes-db]
+Apply complete! Resources: 3 added, 0 changed, 0 destroyed.
+== prod
+module.ns.kubernetes_namespace.this: Creation complete after 0s [id=prod]
+module.ns.random_password.db: Creation complete after 0s [id=none]
+module.ns.kubernetes_secret.db: Creation complete after 0s [id=prod/notes-db]
+Apply complete! Resources: 3 added, 0 changed, 0 destroyed.
+Mon Dec 14 21:20:18 CET 2026
+kubectl apply -k k8s/overlays/dev
+configmap/notes-config created
+service/notes created
+service/postgres created
+deployment.apps/notes created
+statefulset.apps/postgres created
+kubectl -n dev rollout status statefulset/postgres --timeout=180s
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+kubectl -n dev rollout status deployment/notes --timeout=300s
+Waiting for deployment "notes" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "notes" rollout to finish: 1 of 2 updated replicas are available...
+deployment "notes" successfully rolled out
