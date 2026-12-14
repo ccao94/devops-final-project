@@ -1,0 +1,27 @@
+kubectl get nodes
+NAME                  STATUS   ROLES           AGE     VERSION
+notes-control-plane   Ready    control-plane   3m54s   v1.37.0
+notes-worker          Ready    <none>          3m40s   v1.37.0
+kubectl get ns -L env,owner,purpose,expires
+NAME                 STATUS   AGE     ENV       OWNER        PURPOSE   EXPIRES
+default              Active   3m53s                                    
+dev                  Active   32s     dev       team-notes             
+kube-node-lease      Active   3m53s                                    
+kube-public          Active   3m53s                                    
+kube-system          Active   3m54s                                    
+local-path-storage   Active   3m50s                                    
+monitoring           Active   3m24s                                    
+prod                 Active   31s     prod      team-notes             
+staging              Active   31s     staging   team-notes             
+kubectl get pods -n monitoring
+NAME                                                     READY   STATUS    RESTARTS   AGE
+alertmanager-monitoring-kube-prometheus-alertmanager-0   2/2     Running   0          3m12s
+loki-0                                                   1/1     Running   0          2m3s
+loki-promtail-8jwbn                                      1/1     Running   0          2m3s
+loki-promtail-ksw9v                                      1/1     Running   0          2m3s
+monitoring-grafana-7d4f674985-cjbc4                      3/3     Running   0          3m17s
+monitoring-kube-prometheus-operator-6b77dd6c5b-76xf6     1/1     Running   0          3m17s
+monitoring-kube-state-metrics-ff7ff689b-km2h4            1/1     Running   0          3m17s
+monitoring-prometheus-node-exporter-bgmkz                1/1     Running   0          3m17s
+monitoring-prometheus-node-exporter-df6gr                1/1     Running   0          3m17s
+prometheus-monitoring-kube-prometheus-prometheus-0       2/2     Running   0          3m12s
