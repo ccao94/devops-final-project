@@ -6,7 +6,7 @@ EXPIRES ?= $(shell date -v+7d +%F 2>/dev/null || date -d '+7 days' +%F)
 .PHONY: help fmt validate plan up down platform-up platform-down envs-up envs-down preview-up preview-down status
 
 help:
-	@echo "Targets: up, down, plan, fmt, validate, status"
+	@echo "Targets: up, down, deploy, plan, fmt, validate, status"
 	@echo "Preview: make preview-up PR=42 / make preview-down PR=42"
 
 fmt:
@@ -57,3 +57,13 @@ status:
 	kubectl get nodes
 	kubectl get ns -L env,owner,purpose,expires
 	kubectl get pods -n monitoring
+
+export KUBECONFIG ?= $(HOME)/.kube/notes-config
+ENV ?= dev
+
+.PHONY: deploy
+
+deploy:
+	kubectl apply -k k8s/overlays/$(ENV)
+	kubectl -n $(ENV) rollout status statefulset/postgres --timeout=180s
+	kubectl -n $(ENV) rollout status deployment/notes --timeout=300s
