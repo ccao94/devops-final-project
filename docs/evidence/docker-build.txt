@@ -1,0 +1,67 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 876B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/maven:3.9.16-eclipse-temurin-17
+#2 DONE 0.8s
+
+#3 [internal] load metadata for docker.io/library/eclipse-temurin:17.0.21.1_2-jre-noble
+#3 DONE 0.8s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 180B 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 DONE 0.0s
+
+#6 [build 1/6] FROM docker.io/library/maven:3.9.16-eclipse-temurin-17@sha256:1a352420f7aba21f5ad08df31bab55f74c013fb491f1ae8ab1dd7ff9ed698584
+#6 resolve docker.io/library/maven:3.9.16-eclipse-temurin-17@sha256:1a352420f7aba21f5ad08df31bab55f74c013fb491f1ae8ab1dd7ff9ed698584 0.1s done
+#6 DONE 0.1s
+
+#7 [stage-1 1/4] FROM docker.io/library/eclipse-temurin:17.0.21.1_2-jre-noble@sha256:115348f555cbf3025f5e4815e942538d642038a74976b6236cd6130f3b039004
+#7 resolve docker.io/library/eclipse-temurin:17.0.21.1_2-jre-noble@sha256:115348f555cbf3025f5e4815e942538d642038a74976b6236cd6130f3b039004 0.1s done
+#7 DONE 0.1s
+
+#5 [internal] load build context
+#5 transferring context: 1.10kB 0.0s done
+#5 DONE 0.0s
+
+#8 [build 6/6] RUN mvn -B -q package -DskipTests
+#8 CACHED
+
+#9 [stage-1 2/4] RUN groupadd --system --gid 10001 app && useradd --system --uid 10001 --gid app --no-create-home app
+#9 CACHED
+
+#10 [build 2/6] WORKDIR /build
+#10 CACHED
+
+#11 [build 5/6] COPY app/src ./src
+#11 CACHED
+
+#12 [stage-1 3/4] WORKDIR /app
+#12 CACHED
+
+#13 [build 3/6] COPY app/pom.xml .
+#13 CACHED
+
+#14 [build 4/6] RUN mvn -B -q dependency:go-offline
+#14 CACHED
+
+#15 [stage-1 4/4] COPY --from=build --chown=app:app /build/target/notes-0.0.1.jar app.jar
+#15 CACHED
+
+#16 exporting to image
+#16 exporting layers done
+#16 exporting manifest sha256:68cc266c2509eee5a848b43aa57c55d89c42fd578815adfd279f380346082e26 done
+#16 exporting config sha256:06550f941e78f6acb897c4cb4644134a75aa8799b089e05cec917a6c8c1c2e8a done
+#16 exporting attestation manifest sha256:2e84096281c3824606befe7fee938a3bb3861e2172a4a2f56ffdb7960fb96d38 0.0s done
+#16 exporting manifest list sha256:ba90035ec627fdcfd5aef7c271d1d90757c13b97b62aa6337163bb95ccfbd5cb
+#16 exporting manifest list sha256:ba90035ec627fdcfd5aef7c271d1d90757c13b97b62aa6337163bb95ccfbd5cb 0.0s done
+#16 naming to docker.io/library/notes:test done
+#16 unpacking to docker.io/library/notes:test 0.0s done
+#16 DONE 0.2s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/6tqquomat8rpea9laq3clpivs
