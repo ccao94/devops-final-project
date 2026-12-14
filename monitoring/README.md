@@ -9,7 +9,7 @@ kubectl apply -k monitoring/k8s
 ```
 The ServiceMonitor and the rules need the label `release: monitoring`, otherwise Prometheus ignores them.
 
-Grafana: `kubectl -n monitoring port-forward svc/monitoring-grafana 3000:80`, then open the "Notes - Golden signals" dashboard.
+Grafana: `kubectl -n monitoring port-forward svc/monitoring-grafana 3001:80`, then open the "Notes - Golden signals" dashboard.
 
 The dashboard shows the 4 golden signals (traffic, errors, latency, saturation), the error budget left and the error logs from Loki. Deployments appear as annotations on the graphs.
 
