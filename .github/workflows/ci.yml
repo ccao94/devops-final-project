@@ -22,6 +22,8 @@ jobs:
           cache: maven
       - run: ./mvnw -B checkstyle:check
         working-directory: app
+      - name: Lint Dockerfile
+        run: docker run --rm -i hadolint/hadolint@sha256:e34c5043282e5d76212d5aff8e0cf002fb9348d6ccf19bd487b4a4675a16ff6d < Dockerfile
       - uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
