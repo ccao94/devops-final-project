@@ -27,6 +27,7 @@ We use a 7-day window because the app only runs for a few days during the projec
 | NotesErrorBudgetBurn | more than 7.2% of 5xx for 2 min (burn rate 14.4, budget gone in ~12 h) | critical |
 | NotesHighLatencyP95 | p95 above 300 ms for 5 min | warning |
 | NotesDown | no notes pod scraped for 1 min | critical |
+| NotesDatabaseDown | postgres has no ready replica for 1 min | critical |
 
 They alert on what users feel (errors, latency, app down), not on CPU. Each one links to `docs/runbook.md`.
 

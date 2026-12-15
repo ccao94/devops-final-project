@@ -45,3 +45,13 @@ spec:
           annotations:
             summary: "No notes pod is being scraped"
             runbook: "https://github.com/ccao94/devops-final-project/blob/main/docs/runbook.md#pods-not-running"
+
+        # the database is a cause, but without it every request fails, so it pages too
+        - alert: NotesDatabaseDown
+          expr: kube_statefulset_status_replicas_ready{statefulset="postgres",namespace=~"dev|staging|prod"} < 1
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "The postgres StatefulSet has no ready replica"
+            runbook: "https://github.com/ccao94/devops-final-project/blob/main/docs/runbook.md#database-down"
