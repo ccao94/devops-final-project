@@ -18,4 +18,4 @@ replicas:
 
 images:
   - name: ghcr.io/ccao94/notes
-    newTag: initial
+    newTag: 42ccb60ac92449763e079e02f174fff1725f9dc3
