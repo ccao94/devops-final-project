@@ -45,3 +45,12 @@ spec:
           annotations:
             summary: "No notes pod is being scraped"
             runbook: "https://github.com/ccao94/devops-final-project/blob/main/docs/runbook.md#pods-not-running"
+        # the database itself: added after the R7 incident (postmortem action P1)
+        - alert: NotesDatabaseDown
+          expr: kube_statefulset_status_replicas_ready{statefulset="postgres",namespace=~"dev|staging|prod"} < 1
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "PostgreSQL has no ready replica in {{ $labels.namespace }}"
+            runbook: "https://github.com/ccao94/devops-final-project/blob/main/docs/runbook.md#database-down"
