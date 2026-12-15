@@ -1,0 +1,41 @@
+# 18:31:36 UTC
+$ kubectl -n dev get pods
+NAME                     READY   STATUS    RESTARTS   AGE
+notes-6f74794f65-c5zz4   1/1     Running   0          14m
+notes-6f74794f65-m9nt4   1/1     Running   0          14m
+
+$ kubectl -n dev get statefulset postgres
+NAME       READY   AGE
+postgres   0/0     16m
+
+$ kubectl -n dev get events --sort-by=.lastTimestamp | tail -n 15
+14m         Normal    ScalingReplicaSet       deployment/notes                        Scaled up replica set notes-6f74794f65 from 1 to 2
+14m         Normal    SuccessfulDelete        replicaset/notes-6596656c88             Deleted pod: notes-6596656c88-l7n6v
+14m         Normal    ScalingReplicaSet       deployment/notes                        Scaled down replica set notes-6596656c88 from 2 to 1
+14m         Normal    SuccessfulCreate        replicaset/notes-6f74794f65             Created pod: notes-6f74794f65-c5zz4
+14m         Normal    Killing                 pod/notes-6596656c88-l7n6v              Stopping container notes
+14m         Normal    Scheduled               pod/notes-6f74794f65-c5zz4              Successfully assigned dev/notes-6f74794f65-c5zz4 to notes-worker
+14m         Normal    Created                 pod/notes-6f74794f65-c5zz4              Container created
+14m         Normal    Pulled                  pod/notes-6f74794f65-c5zz4              Container image "ghcr.io/ccao94/notes:42ccb60ac92449763e079e02f174fff1725f9dc3" already present on machine and can be accessed by the pod
+14m         Normal    Started                 pod/notes-6f74794f65-c5zz4              Container started
+14m         Warning   Unhealthy               pod/notes-6f74794f65-c5zz4              Startup probe failed: Get "http://10.244.1.16:8080/health/liveness": dial tcp 10.244.1.16:8080: connect: connection refused
+13m         Normal    SuccessfulDelete        replicaset/notes-6596656c88             Deleted pod: notes-6596656c88-j2v9w
+13m         Normal    ScalingReplicaSet       deployment/notes                        Scaled down replica set notes-6596656c88 from 1 to 0
+13m         Normal    Killing                 pod/notes-6596656c88-j2v9w              Stopping container notes
+6m46s       Normal    Killing                 pod/postgres-0                          Stopping container postgres
+6m46s       Normal    SuccessfulDelete        statefulset/postgres                    Delete Pod postgres-0 in StatefulSet postgres successful
+
+$ kubectl -n dev logs deploy/notes --tail=300 | grep -m 5 ERROR
+Found 2 pods, using pod/notes-6f74794f65-m9nt4
+{"@timestamp":"2026-12-15T18:25:22.143589346Z","@version":"1","message":"HikariPool-1 - Connection is not available, request timed out after 30006ms (total=0, active=0, idle=0, waiting=0)","logger_name":"org.hibernate.engine.jdbc.spi.SqlExceptionHelper","thread_name":"http-nio-8080-exec-10","level":"ERROR","level_value":40000}
+{"@timestamp":"2026-12-15T18:25:22.144191055Z","@version":"1","message":"The connection attempt failed.","logger_name":"org.hibernate.engine.jdbc.spi.SqlExceptionHelper","thread_name":"http-nio-8080-exec-10","level":"ERROR","level_value":40000}
+{"@timestamp":"2026-12-15T18:25:22.440843096Z","@version":"1","message":"Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: org.springframework.transaction.CannotCreateTransactionException: Could not open JPA EntityManager for transaction] with root cause","logger_name":"org.apache.catalina.core.ContainerBase.[Tomcat].[localhost].[/].[dispatcherServlet]","thread_name":"http-nio-8080-exec-10","level":"ERROR","level_value":40000,"stack_trace":"java.net.UnknownHostException: postgres\n\tat java.base/sun.nio.ch.NioSocketImpl.connect(Unknown Source)\n\tat java.base/java.net.SocksSocketImpl.connect(Unknown Source)\n\tat java.base/java.net.Socket.connect(Unknown Source)\n\tat org.postgresql.core.PGStream.createSocket(PGStream.java:271)\n\tat org.postgresql.core.PGStream.<init>(PGStream.java:132)\n\tat org.postgresql.core.v3.ConnectionFactoryImpl.tryConnect(ConnectionFactoryImpl.java:219)\n\tat org.postgresql.core.v3.ConnectionFactoryImpl.openConnectionImpl(ConnectionFactoryImpl.java:365)\n\tat org.postgresql.core.ConnectionFactory.openConnection(ConnectionFactory.java:52)\n\tat org.postgresql.jdbc.PgConnection.<init>(PgConnection.java:290)\n\tat org.postgresql.Driver.makeConnection(Driver.java:448)\n\tat org.postgresql.Driver.connect(Driver.java:298)\n\tat com.zaxxer.hikari.util.DriverDataSource.getConnection(DriverDataSource.java:144)\n\tat com.zaxxer.hikari.pool.PoolBase.newConnection(PoolBase.java:370)\n\tat com.zaxxer.hikari.pool.PoolBase.newPoolEntry(PoolBase.java:207)\n\tat com.zaxxer.hikari.pool.HikariPool.createPoolEntry(HikariPool.java:488)\n\tat com.zaxxer.hikari.pool.HikariPool$PoolEntryCreator.call(HikariPool.java:752)\n\tat com.zaxxer.hikari.pool.HikariPool$PoolEntryCreator.call(HikariPool.java:731)\n\tat java.base/java.util.concurrent.FutureTask.run(Unknown Source)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)\n\tat java.base/java.lang.Thread.run(Unknown Source)\n"}
+{"@timestamp":"2026-12-15T18:25:53.962039708Z","@version":"1","message":"HikariPool-1 - Connection is not available, request timed out after 30098ms (total=0, active=0, idle=0, waiting=0)","logger_name":"org.hibernate.engine.jdbc.spi.SqlExceptionHelper","thread_name":"http-nio-8080-exec-3","level":"ERROR","level_value":40000}
+{"@timestamp":"2026-12-15T18:25:54.056226458Z","@version":"1","message":"The connection attempt failed.","logger_name":"org.hibernate.engine.jdbc.spi.SqlExceptionHelper","thread_name":"http-nio-8080-exec-3","level":"ERROR","level_value":40000}
+
+$ kubectl -n dev rollout history deploy/notes
+deployment.apps/notes 
+REVISION  CHANGE-CAUSE
+1         <none>
+2         deploy 42ccb60ac92449763e079e02f174fff1725f9dc3
+
