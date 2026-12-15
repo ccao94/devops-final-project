@@ -1,0 +1,11 @@
+# 18:19:30 UTC
+NAME                         READY   STATUS    RESTARTS   AGE     IP            NODE           NOMINATED NODE   READINESS GATES
+pod/notes-6f74794f65-c5zz4   1/1     Running   0          2m15s   10.244.1.16   notes-worker   <none>           <none>
+pod/notes-6f74794f65-m9nt4   1/1     Running   0          2m51s   10.244.1.15   notes-worker   <none>           <none>
+pod/postgres-0               1/1     Running   0          3m57s   10.244.1.14   notes-worker   <none>           <none>
+
+NAME                    READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES                                                          SELECTOR
+deployment.apps/notes   2/2     2            2           3m57s   notes        ghcr.io/ccao94/notes:42ccb60ac92449763e079e02f174fff1725f9dc3   app=notes
+
+NAME                        READY   AGE     CONTAINERS   IMAGES
+statefulset.apps/postgres   1/1     3m57s   postgres     postgres:16.6

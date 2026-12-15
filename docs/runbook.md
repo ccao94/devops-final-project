@@ -41,7 +41,7 @@ Each alert links to one section below. Start with the dashboard **Notes - Golden
 
 **Alert:** `NotesDatabaseDown`, the postgres StatefulSet has no ready replica for 1 minute. Usually fires together with `NotesErrorBudgetBurn`.
 
-1. `kubectl -n <ns> get statefulset postgres` : READY `0/1`?
+1. `kubectl -n <ns> get statefulset postgres` : READY `0/0` (scaled to 0) or `0/1` (pod not ready)?
 2. Scaled to 0 or crashing? `kubectl -n <ns> describe statefulset postgres` and `kubectl -n <ns> get events --sort-by=.lastTimestamp | tail`
 3. Volume problem: `kubectl -n <ns> get pvc`
 

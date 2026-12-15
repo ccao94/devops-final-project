@@ -2,6 +2,7 @@
 target/
 *.class
 *.log
+!docs/evidence/incident/*.log
 
 # IDE and OS files
 .idea/
