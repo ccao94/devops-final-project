@@ -1,8 +1,10 @@
-# Spring Boot 3.4 is mandated by project constraints (fix requires Spring Framework 7.0.9).
+# Spring Boot 3.5 uses Spring Framework 6.2. The fix for these two CVEs is only open source in
 
-# CVE-2026-47884 (XsltView RCE) and CVE-2026-47890 (SSE stream corruption) are not reachable:
+# Spring Framework 7.0.9 (Spring Boot 4, a major upgrade); 6.2.20 is Enterprise Support only.
 
-# the application only exposes a JSON REST API (/api/notes) without XSLT views or SSE.
+# Not reachable here: CVE-2026-47884 needs XsltView, CVE-2026-47890 needs view fragments over SSE.
+
+# The application only exposes a JSON REST API (/api/notes). Review again when moving to Spring Boot 4.
 
 CVE-2026-47884
 CVE-2026-47890
