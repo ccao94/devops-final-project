@@ -65,5 +65,6 @@ ENV ?= dev
 
 deploy:
 	kubectl apply -k k8s/overlays/$(ENV)
+	kubectl apply -k monitoring/k8s
 	kubectl -n $(ENV) rollout status statefulset/postgres --timeout=180s
 	kubectl -n $(ENV) rollout status deployment/notes --timeout=300s
