@@ -151,6 +151,24 @@ Accepted CVEs are listed with their justification in [.trivyignore](.trivyignore
 
 We use short-lived branches named `type/description` (`feat/`, `fix/`, `ci/`, `docs/`, `chore/`) and merge into `main` only through a reviewed pull request with green checks. `main` is protected: no direct push, no force push, one approval required. Commit messages and pull request titles follow Conventional Commits.
 
+## Hybrid and multi-cloud
+
+Today everything runs on one local kind cluster. The design extends to several clusters (on-premises and one or more clouds) without changing the application, because each layer is already separated:
+
+| Layer | Today | Hybrid / multi-cloud |
+|---|---|---|
+| Cluster | `kind-cluster` Terraform module | one module per target (EKS, AKS, GKE, or kubeadm on-premises), the `app-namespace` module stays the same |
+| State | local backend | one remote state per cluster (S3 or equivalent, encrypted, with locking) |
+| Manifests | one Kustomize overlay per environment | one overlay per cluster (`prod-aws`, `prod-onprem`) that only changes replicas, storage class and ingress |
+| Image | GHCR, tagged with the commit SHA, amd64 and arm64 | the same SHA deployed everywhere, mirrored to each cloud registry if needed |
+| Database | PostgreSQL StatefulSet | a managed PostgreSQL per cloud, the app only reads `DB_URL` from its ConfigMap; one primary per region, no cross-cloud writes |
+| Secrets | Secret created by Terraform | External Secrets Operator reading from Vault or the cloud secret manager |
+| Traffic | port-forward | global DNS or load balancer with health checks, to fail over from one cluster to another |
+| Deployment | `make deploy` per environment | GitOps (Argo CD) managing all clusters from the same Git repository, promoting the same SHA cluster by cluster |
+| Observability | Prometheus, Grafana, Loki in the cluster | one Prometheus per cluster with remote write to a central store (Thanos or Mimir), Loki with a `cluster` label, one Grafana for everything |
+
+The main difficulty is the data: stateless pods move easily between clusters, the database does not. That is why the database would become a managed service per cloud instead of running inside the cluster.
+
 ## Observability
 
 Prometheus scrapes `/metrics` through a ServiceMonitor, Promtail sends the JSON logs to Loki, and Grafana shows both. SLO: 99.5% of `/api` requests without a 5xx over 7 days, p95 latency under 300 ms. Alerts, SLO and LogQL queries are documented in [monitoring/README.md](monitoring/README.md).
