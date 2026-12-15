@@ -1,0 +1,8 @@
+# Spring Boot 3.4 is mandated by project constraints (fix requires Spring Framework 7.0.9).
+
+# CVE-2026-47884 (XsltView RCE) and CVE-2026-47890 (SSE stream corruption) are not reachable:
+
+# the application only exposes a JSON REST API (/api/notes) without XSLT views or SSE.
+
+CVE-2026-47884
+CVE-2026-47890
