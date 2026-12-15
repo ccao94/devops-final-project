@@ -1,5 +1,5 @@
 # build stage: Maven compiles the jar from app/
-FROM maven:3.9.16-eclipse-temurin-17 AS build
+FROM --platform=$BUILDPLATFORM maven:3.9.16-eclipse-temurin-17 AS build
 WORKDIR /build
 # copy the pom first, so the dependencies layer stays in cache when only the code changes
 COPY app/pom.xml .
