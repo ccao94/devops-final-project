@@ -1,0 +1,10 @@
+# Spring Boot 3.5 uses Spring Framework 6.2. The fix for these two CVEs is only open source in
+
+# Spring Framework 7.0.9 (Spring Boot 4, a major upgrade); 6.2.20 is Enterprise Support only.
+
+# Not reachable here: CVE-2026-47884 needs XsltView, CVE-2026-47890 needs view fragments over SSE.
+
+# The application only exposes a JSON REST API (/api/notes). Review again when moving to Spring Boot 4.
+
+CVE-2026-47884
+CVE-2026-47890
